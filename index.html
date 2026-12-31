@@ -21,6 +21,7 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}nav button{backgrou
 #count{font-size:14px;margin:0;display:flex;justify-content:space-between}
 </style>
 <header><h1>Anatomy cards</h1><div><button id="undo">Undo</button><button id="mix" aria-pressed="true">Shuffle</button></div></header>
+<nav id="modes" aria-label="Ways to study"><button id="m-mc">Multiple choice</button><button id="m-flash">Flash cards</button></nav>
 <nav id="decks" aria-label="Decks"></nav>
 <div id="bar"><i></i></div><p id="count"><span id="pos"></span><span id="miss"></span></p>
 <style>
@@ -36,6 +37,15 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}nav button{backgrou
 #end{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}#end h2{font-size:44px}#end p{margin:0 0 12px;font-size:17px}#cr{font-size:13px;margin-top:8px}#cr summary{cursor:pointer;padding:12px}#cr a{color:#fff}#end .alt{background:var(--soft);color:#fff}
 </style>
 <button id="card" aria-label="Flip card"><span id="in"><span class="f" id="front"></span><span class="f bk" id="back"></span></span></button>
+<style>
+main.m{height:auto;min-height:100%}#decks button{min-height:44px;padding:4px 2px}#modes{grid-template-columns:1fr 1fr}#modes button{padding:6px}
+#mc{flex:1;display:flex;flex-direction:column;gap:10px}#ask{color:var(--ink);position:relative;inset:auto;flex:1 0 118px;overflow:visible;padding:14px 16px}#ask img{height:clamp(170px,32vh,360px);max-height:none;flex:none}#ask.done img{height:clamp(100px,17vh,220px)}#ask .q{font-size:25px}#ask.done .q{font-size:20px}#ask .tr{margin-top:8px;padding:8px 12px;font-size:15px}
+#res{font-size:17px;font-weight:500;margin:6px 0 0}
+#opts{display:grid;gap:8px}#opts.two{grid-template-columns:1fr 1fr}#opts button{background:var(--soft);border-radius:14px;padding:7px 14px;min-height:48px;font-size:15px;text-align:left;font-weight:400;line-height:1.3}#opts.two button{text-align:center}
+#opts button:disabled{cursor:default;opacity:.6}#opts .ok:disabled{background:#fff;color:#3F4F34;font-weight:500;opacity:1}#opts .bad:disabled{background:var(--clay);color:#fff;opacity:1}
+#next{border-radius:16px;min-height:48px;background:#fff;color:var(--sage)}#next:disabled{background:none;color:#fff;cursor:default}
+</style>
+<section id="mc"><div class="f" id="ask" aria-live="polite"></div><div id="opts"></div><button id="next"></button></section>
 <div id="go"><button id="show">Show answer</button><button id="no" hidden>Not yet</button><button id="yes" hidden>Got it</button></div>
 <section id="end" hidden><h2 id="et"></h2><p id="ep"></p><button id="again"></button><button id="over" class="alt">Start this deck over</button><details id="cr"><summary>Picture credits</summary>Muscles: <a href="https://commons.wikimedia.org/wiki/File:Muscles_front_and_back.svg">OpenStax, Tomáš Kebert and umimeto.org</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, recolored, cropped and marked. The muscle pictures here are shared under the same license. Skeleton: LadyofHats, Wikimedia Commons, public domain, recolored.</details></section>
 </main>
@@ -111,6 +121,11 @@ const CARDS=[
 {"d": "muscles", "p": "img/67.webp", "s": "Name this muscle · Back view", "n": "Soleus", "a": "<p>Deep calf. Points the foot.</p>", "t": "Soleus sits underneath the gastroc"},
 {"d": "muscles", "p": "img/68.webp", "s": "Name this tendon · Back view", "n": "Achilles tendon", "a": "<p>Joins the calf to the heel. A tendon, not a muscle.</p>", "t": "Muscle–Tendon–Bone"}
 ];
+const MC=[["Structure, protection, muscle attachment and movement", "Filtering air, pumping blood and sending nerve signals", "Digestion, hormones, circulation and sleep", "Holding posture, making heat and moving food along"], ["Supports bone strength, joint mobility and alignment", "Makes the bones longer, lighter and more flexible", "Fuses loose joints so that they stop moving", "Stretches ligaments so the joints have no limits"], ["Moving the body, holding posture and making heat", "Making blood cells, storing calcium and protecting organs", "Filtering, warming and moistening the air", "Connecting bone to bone and cushioning the joints"], ["Builds strength, flexibility, balance and coordination", "Turns muscle into tendon as the body gets stronger", "Adds new muscles to the body over time", "Keeps the muscles still so they never have to work"], ["Cervical 7, thoracic 12, lumbar 5", "Cervical 5, thoracic 12, lumbar 7", "Cervical 12, thoracic 7, lumbar 5", "Cervical 7, thoracic 5, lumbar 12"], ["Where two bones meet", "Where a muscle meets a bone", "Where two muscles cross", "Where a nerve enters a bone"], ["Ball-and-socket (hip) and hinge (knee)", "Ball-and-socket (knee) and hinge (hip)", "Ball-and-socket (elbow) and hinge (shoulder)", "Ball-and-socket (fingers) and hinge (hip)"], ["Bone to bone", "Muscle to bone", "Muscle to muscle", "Skin to muscle"], ["Muscle to bone", "Bone to bone", "Muscle to muscle", "Skin to muscle"], ["The shape of the acromion and the length of the hamstrings", "The number of spine sections and the type of hip joint", "The number of quadriceps muscles and what tendons connect", "What ligaments connect and which muscle drives the breath"], ["Moving toward the midline", "Moving away from the midline", "Bending a joint", "Straightening a joint"], ["Moving away from the midline", "Moving toward the midline", "Bending a joint", "Straightening a joint"], ["Cat: the spine rounds", "Cow: the spine arches", "Cobra: the chest lifts", "Upward Dog: the chest lifts"], ["Cobra: the chest lifts", "Cat: the spine rounds", "Child’s Pose: the spine rounds", "Forward Fold: the spine rounds"], ["The diaphragm", "The trapezius", "The rectus abdominis", "The pectoralis major"], ["Filters the air, adds nitric oxide and warms it", "Cools the air, dries it and speeds up the breath", "Adds nitrous oxide and takes out the oxygen", "Skips the lungs and sends air to the belly"], ["Quadriceps femoris, 4 muscles", "Quadriceps femoris, 3 muscles", "Biceps femoris, 2 muscles", "Biceps femoris, 4 muscles"], ["About 100", "About 26", "About 50", "About 150"], ["Forward folds, to protect the front of the spine", "Side bends, to protect the front of the spine", "Twists, to protect the front of the spine", "Forward folds, to protect the back of the head"], ["Rectus femoris and three vastus muscles", "Biceps femoris and three gluteus muscles", "Rectus abdominis and three oblique muscles", "Two hamstrings and two calf muscles"]];
+const GROUPS=[["Skull", "Clavicle", "Sternum", "Scapula", "Acromion process", "Humerus", "Radius", "Ulna", "Olecranon"], ["Pelvis (ilium)", "Sacrum", "Coccyx", "Femur", "Patella", "Tibia", "Fibula", "Talus", "Calcaneus"], ["Ribs", "Carpals", "Metacarpals", "Phalanges", "Tarsals", "Metatarsals"], ["Cervical spine", "Thoracic spine", "Lumbar spine", "Sacrum"], ["Trapezius", "Deltoid", "Pectoralis major", "Biceps", "Triceps", "Latissimus dorsi", "Rectus abdominis", "Obliques", "Erector spinae"], ["Hip flexors (iliopsoas)", "Gluteus maximus", "Gluteus medius", "Adductors", "Rectus femoris", "Vastus lateralis", "Vastus medialis", "Hamstrings", "Tibialis anterior", "Gastrocnemius", "Soleus"], ["Achilles tendon", "Patellar tendon", "Quadriceps tendon", "Biceps tendon"]];
+const NOT={'Acromion process':'Scapula',Scapula:'Acromion process',Olecranon:'Ulna',Ulna:'Olecranon'};
+const mixed=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const choices=i=>{const n=CARDS[i].n;return n?[n,...mixed(GROUPS.find(g=>g.includes(n)&&(n!=='Sacrum'||g.length>4)).filter(x=>x!==n&&x!==NOT[n])).slice(0,3)]:MC[i]};
 const DECKS=[['all','All'],['quiz','Quiz'],['bones','Bones'],['muscles','Muscles']],KEY='anatomy-cards-v1';
 const $=i=>document.getElementById(i);
 let S={deck:'quiz',mix:true,rounds:{}};
@@ -118,31 +133,44 @@ try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.rounds)S=o}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const ids=d=>CARDS.map((c,i)=>i).filter(i=>d==='all'||CARDS[i].d===d);
 const order=a=>{a=[...a];if(S.mix)for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}else a.sort((x,y)=>x-y);return a};
-const start=list=>{S.rounds[S.deck]={q:order(list),i:0,miss:[]};draw()};
-const R=()=>S.rounds[S.deck]||(S.rounds[S.deck]={q:order(ids(S.deck)),i:0,miss:[]});
+if(S.mode!=='flash')S.mode='mc';
+const key=()=>(S.mode==='mc'?'mc:':'')+S.deck;
+const start=list=>{S.rounds[key()]={q:order(list),i:0,miss:[]};draw()};
+const R=()=>S.rounds[key()]||(S.rounds[key()]={q:order(ids(S.deck)),i:0,miss:[]});
 let open=false;
 function flip(v){open=v;$('card').classList.toggle('flip',v);$('show').hidden=v;$('no').hidden=$('yes').hidden=!v;$('front').setAttribute('aria-hidden',v);$('back').setAttribute('aria-hidden',!v)}
 function draw(){
   const r=R(),done=r.i>=r.q.length,n=r.q.length;
-  $('decks').innerHTML=DECKS.map(([k,t])=>`<button id="d-${k}" data-d="${k}" aria-pressed="${k===S.deck}">${t}<br>${ids(k).length}</button>`).join('');
+  $('decks').innerHTML=DECKS.map(([k,t])=>`<button id="d-${k}" data-d="${k}" aria-pressed="${k===S.deck}">${t} ${ids(k).length}</button>`).join('');
   $('mix').setAttribute('aria-pressed',S.mix);$('undo').disabled=!r.i;
   $('bar').firstChild.style.width=100*r.i/n+'%';
   $('pos').textContent=done?'Done':`${r.i+1} of ${n}`;$('miss').textContent=r.miss.length?`${r.miss.length} not yet`:'';
-  $('card').hidden=$('go').hidden=done;$('end').hidden=!done;
+  const mc=S.mode==='mc';$('m-mc').setAttribute('aria-pressed',mc);$('m-flash').setAttribute('aria-pressed',!mc);$('mc').hidden=done||!mc;document.querySelector('main').className=mc?'m':'';$('card').hidden=$('go').hidden=done||mc;$('end').hidden=!done;
   $('card').classList.add('now');flip(false);
   if(done){const m=r.miss.length;$('et').textContent=m?`${n-m} of ${n}`:'You know them all';$('ep').textContent=m?'Go back through the ones you missed.':`All ${n} cards in this round.`;$('again').hidden=!m;$('again').textContent=m===1?'Review 1 card':`Review ${m} cards`}
   else{const c=CARDS[r.q[r.i]];
     $('front').innerHTML=c.p?`<img src="${c.p}" alt="Diagram with a marker"><span class="s">${c.s}</span>`:`<span class="q">${c.q}</span><span class="s">${c.s}</span>`;
     $('back').innerHTML=(c.n?`<span class="big">${c.n}</span>`:'')+`<div>${c.a}</div><div class="tr"><b>Memory trick</b>${c.t}</div>`;
-    $('back').scrollTop=0;const x=CARDS[r.q[r.i+1]];if(x&&x.p)new Image().src=x.p}
+    $('back').scrollTop=0;if(mc)pose(r.q[r.i]);const x=CARDS[r.q[r.i+1]];if(x&&x.p)new Image().src=x.p}
   void $('card').offsetWidth;$('card').classList.remove('now');save()}
+let picked=null;
+function pose(i){const c=CARDS[i],o=choices(i),right=o[0];picked=null;$('ask').className='f';
+  $('ask').innerHTML=c.p?`<img src="${c.p}" alt="Diagram with a marker"><span class="s">${c.s}</span>`:`<span class="q">${c.q}</span>`;
+  $('opts').className=c.p||right.length<16?'two':'';$('opts').innerHTML=mixed(o).map((t,k)=>`<button id="o${k}">${t}</button>`).join('');$('next').disabled=true;$('next').textContent='Pick an answer';
+  for(const b of $('opts').children)b.onclick=()=>{if(picked!==null)return;picked=b.textContent===right;
+    for(const x of $('opts').children){x.disabled=true;if(x.textContent===right)x.className='ok'}if(!picked)b.className='bad';
+    $('ask').classList.add('done');const s=$('ask').querySelector('.s');if(s)s.remove();
+    $('ask').insertAdjacentHTML('beforeend',`<p id="res">${picked?'Yes!':'Not yet. '+(c.p?'Answer: '+right:'It’s the white one below')+'.'}</p><div class="tr"><b>Memory trick</b>${c.t}</div>`);
+    $('next').disabled=false;$('next').textContent='Next';$('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'})}}
+$('next').onclick=()=>{if(picked===null)return;const r=R();if(!picked)r.miss.push(r.q[r.i]);r.i++;picked=null;draw();scrollTo(0,0)};
+for(const m of['mc','flash'])$('m-'+m).onclick=()=>{S.mode=m;draw()};
 const mark=ok=>{const r=R();if(!open||r.i>=r.q.length)return;if(!ok)r.miss.push(r.q[r.i]);r.i++;draw()};
 $('card').onclick=()=>flip(!open);$('show').onclick=()=>flip(true);$('yes').onclick=()=>mark(true);$('no').onclick=()=>mark(false);
 $('undo').onclick=()=>{const r=R();if(!r.i)return;r.i--;r.miss=r.miss.filter(x=>x!==r.q[r.i]);draw()};
 $('mix').onclick=()=>{S.mix=!S.mix;const r=R();r.q=[...r.q.slice(0,r.i),...order(r.q.slice(r.i))];draw()};
 $('decks').onclick=e=>{const b=e.target.closest('button');if(b){S.deck=b.dataset.d;draw();$('d-'+S.deck).focus({preventScroll:true})}};
 $('again').onclick=()=>start(R().miss);$('over').onclick=()=>start(ids(S.deck));
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')open?mark(true):flip(true);else if(e.key==='ArrowLeft'&&open)mark(false)});
+addEventListener('keydown',e=>{if(S.mode==='mc'){const b=/^[1-4]$/.test(e.key)&&$('opts').children[e.key-1];if(b&&!$('mc').hidden)b.click();return}if(e.key==='ArrowRight')open?mark(true):flip(true);else if(e.key==='ArrowLeft'&&open)mark(false)});
 draw();
 }
 </script></body></html>
