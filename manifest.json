@@ -1,0 +1,15 @@
+{
+ "name": "Anatomy flash cards",
+ "short_name": "Anatomy cards",
+ "start_url": ".",
+ "display": "standalone",
+ "background_color": "#5F7052",
+ "theme_color": "#5F7052",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

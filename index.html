@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anatomy flash cards</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#5F7052"><meta name="apple-mobile-web-app-title" content="Anatomy cards"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@600&family=Poppins:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#5F7052,#262D21);--on:#fff;--soft:light-dark(#4F5E44,#374131);--paper:#fff;--ink:#2E2A26;--mut:#6B6259;--sage:#5F7052;--pale:#EEF1EA;--clay:#A0634A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+button{font:500 16px/1.2 Poppins,system-ui,sans-serif;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2{font:600 28px/1.1 'Crimson Text',Georgia,serif;margin:0}
+main{max-width:520px;height:100%;min-height:560px;margin:auto;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+header{display:flex;align-items:center;justify-content:space-between}header div{display:flex;gap:4px}header button{padding:0 12px;border-radius:22px;font-size:14px}header button:disabled{opacity:.45;cursor:default}header [aria-pressed=true]{background:var(--soft)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}nav button{background:var(--soft);border-radius:12px;font-size:14px;padding:6px 2px}nav button[aria-pressed=true]{background:#fff;color:var(--sage)}
+#bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}#bar i{display:block;height:100%;width:0;background:#fff;transition:width .25s}
+#count{font-size:14px;margin:0;display:flex;justify-content:space-between}
+</style>
+<header><h1>Anatomy cards</h1><div><button id="undo">Undo</button><button id="mix" aria-pressed="true">Shuffle</button></div></header>
+<nav id="decks" aria-label="Decks"></nav>
+<div id="bar"><i></i></div><p id="count"><span id="pos"></span><span id="miss"></span></p>
+<style>
+#card{flex:1;min-height:0;display:block;width:100%;padding:0;perspective:1400px;color:var(--ink)}
+#in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .38s}.flip #in{transform:rotateY(180deg)}.now #in{transition:none}
+.f{position:absolute;inset:0;background:var(--paper);border-radius:20px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto;-webkit-backface-visibility:hidden;backface-visibility:hidden;font-weight:400;line-height:1.45}
+.bk{transform:rotateY(180deg)}
+.q,.big{font:600 30px/1.15 'Crimson Text',Georgia,serif;margin:0;display:block;text-wrap:balance}.q+.s{margin-top:12px}
+.s{color:var(--mut);font-size:15px}.f img{flex:0 1 auto;min-height:0;max-width:100%;max-height:calc(100% - 40px);object-fit:contain;margin-bottom:10px}
+.bk p{margin:8px 0 0;font-size:17px}.bk .big{font-size:28px}.bk ul{text-align:left;margin:0;padding-left:20px;font-size:17px}.bk li{margin-bottom:8px}.bk li::marker{color:var(--clay)}.bk b{font-weight:500}
+.tr{margin-top:20px;width:100%;background:var(--pale);border-radius:12px;padding:12px 14px;font-size:16px}.tr b{display:block;color:var(--sage);font-size:14px}
+#go{display:grid;grid-template-columns:1fr 1fr;gap:10px}#go button,#end button{border-radius:16px;min-height:56px;background:#fff;color:var(--sage)}#go #no{background:var(--clay);color:#fff}#go #show{grid-column:1/-1}
+#end{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}#end h2{font-size:44px}#end p{margin:0 0 12px;font-size:17px}#cr{font-size:13px;margin-top:8px}#cr summary{cursor:pointer;padding:12px}#cr a{color:#fff}#end .alt{background:var(--soft);color:#fff}
+</style>
+<button id="card" aria-label="Flip card"><span id="in"><span class="f" id="front"></span><span class="f bk" id="back"></span></span></button>
+<div id="go"><button id="show">Show answer</button><button id="no" hidden>Not yet</button><button id="yes" hidden>Got it</button></div>
+<section id="end" hidden><h2 id="et"></h2><p id="ep"></p><button id="again"></button><button id="over" class="alt">Start this deck over</button><details id="cr"><summary>Picture credits</summary>Muscles: <a href="https://commons.wikimedia.org/wiki/File:Muscles_front_and_back.svg">OpenStax, Tomáš Kebert and umimeto.org</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, recolored, cropped and marked. The muscle pictures here are shared under the same license. Skeleton: LadyofHats, Wikimedia Commons, public domain, recolored.</details></section>
+</main>
+<script>
+{
+const CARDS=[
+{"d": "quiz", "q": "What is the purpose of the skeletal system?", "s": "Give 2–3 examples", "a": "<ul class=\"l\"><li><b>Structure</b> and support</li><li><b>Protects</b> the organs</li><li><b>Attachment</b> for muscles</li><li><b>Movement</b></li></ul>", "t": "SPAM"},
+{"d": "quiz", "q": "How does yoga enhance the skeletal system?", "s": "Give 2–3 examples", "a": "<ul class=\"l\"><li><b>Joints</b> stay mobile and lubricated</li><li><b>Alignment</b> and balance improve</li><li><b>Weight-bearing</b> supports bone strength</li></ul>", "t": "JAW"},
+{"d": "quiz", "q": "What is the purpose of the muscular system?", "s": "Give 2–3 examples", "a": "<ul class=\"l\"><li><b>Movement:</b> pulls on the bones</li><li><b>Posture</b> and joint stability</li><li><b>Heat</b></li><li>Also moves blood and food</li></ul>", "t": "MPH: muscles make you go"},
+{"d": "quiz", "q": "How does yoga enhance the muscular system?", "s": "Give 2–3 examples", "a": "<ul class=\"l\"><li><b>Flexibility</b> and mobility</li><li><b>Awareness</b> and coordination</li><li><b>Balance</b> and joint stability</li><li><b>Strength</b> and endurance</li></ul>", "t": "FABS"},
+{"d": "quiz", "q": "Name the three sections of the spine and their mealtimes.", "s": "", "a": "<ul class=\"l\"><li><b>Cervical</b> (neck): 7, breakfast</li><li><b>Thoracic</b> (mid-back): 12, lunch</li><li><b>Lumbar</b> (lower back): 5, dinner</li></ul>", "t": "Cats Take Long Sunny Catnaps (sacrum and coccyx come last)"},
+{"d": "quiz", "q": "What is a joint?", "s": "", "a": "<p class=\"big\">Where two bones meet</p>", "t": "A joint is where bones join"},
+{"d": "quiz", "q": "Name two types of joints.", "s": "Give examples of each", "a": "<ul class=\"l\"><li><b>Ball-and-socket:</b> hip, shoulder</li><li><b>Hinge:</b> elbow, knee</li></ul>", "t": "Draws a circle: ball-and-socket. Swings like a door: hinge."},
+{"d": "quiz", "q": "What do ligaments connect?", "s": "", "a": "<p class=\"big\">Bone to bone</p>", "t": "BLB: Bone–Ligament–Bone"},
+{"d": "quiz", "q": "What do tendons connect?", "s": "", "a": "<p class=\"big\">Muscle to bone</p>", "t": "MTB: Muscle–Tendon–Bone, like a mountain bike"},
+{"d": "quiz", "q": "Name two structures likely to differ between people.", "s": "How might they differ?", "a": "<ul class=\"l\"><li><b>Acromion process:</b> its shape changes how far the arm lifts overhead</li><li><b>Hamstrings:</b> different length and flexibility</li></ul>", "t": "AH! Everybody’s different"},
+{"d": "quiz", "q": "Define adduction.", "s": "", "a": "<p class=\"big\">Moving toward the midline</p><p>Hugging the arms in for Chaturanga</p>", "t": "ADD it back to the body"},
+{"d": "quiz", "q": "Define abduction.", "s": "", "a": "<p class=\"big\">Moving away from the midline</p><p>Opening the arms to a T for Warrior II</p>", "t": "ABducted: taken away"},
+{"d": "quiz", "q": "What is an example of flexion in a yoga posture?", "s": "", "a": "<p class=\"big\">Cat</p><p>The spine rounds forward</p>", "t": "Flexion = Fold"},
+{"d": "quiz", "q": "What is an example of extension in a yoga posture?", "s": "", "a": "<p class=\"big\">Cow or Cobra</p><p>The spine bends back</p>", "t": "Extension = Expand the front body"},
+{"d": "quiz", "q": "What is the main muscle used for Dirgha?", "s": "Three-part breathing", "a": "<p class=\"big\">The diaphragm</p><p>The dome-shaped muscle under the lungs</p>", "t": "3 Ds: Dirgha, Diaphragm, Dome"},
+{"d": "quiz", "q": "What are the benefits of breathing through the nose?", "s": "Give 2–3 reasons", "a": "<ul class=\"l\"><li><b>Filters</b> the air</li><li>Increases <b>nitric oxide</b></li><li><b>Warms</b> the air</li><li><b>Moistens</b> the air</li></ul>", "t": "Fresh Noses Work Miracles"},
+{"d": "quiz", "q": "What is another name for the quadriceps?", "s": "How many muscles does it represent?", "a": "<p class=\"big\">Quadriceps femoris</p><p>“Quads” · <b>4 muscles</b></p>", "t": "Quad = four, like quadruplets"},
+{"d": "quiz", "q": "Of about 206 bones, how many are in the feet and hands?", "s": "", "a": "<p class=\"big\">About 100</p><p>25 in each hand and each foot</p>", "t": "Four quarters make a dollar"},
+{"d": "quiz", "q": "Which movement of the spine needs the most caution, and why?", "s": "", "a": "<p class=\"big\">Forward folds</p><p>Protect the anterior (front) side of the spine</p>", "t": "3 Fs: Forward Fold, Front"},
+{"d": "quiz", "q": "Name the four quadriceps muscles.", "s": "Bonus", "a": "<ul class=\"l\"><li><b>Rectus femoris</b></li><li><b>Vastus lateralis</b></li><li><b>Vastus intermedius</b></li><li><b>Vastus medialis</b></li></ul>", "t": "Really Love Intense Movement"},
+{"d": "bones", "p": "img/21.webp", "s": "Name this bone · Front view", "n": "Skull", "a": "<p>Cranium. Protects the brain.</p>", "t": "Your head’s helmet"},
+{"d": "bones", "p": "img/22.webp", "s": "Name this bone · Front view", "n": "Clavicle", "a": "<p>Collarbone</p>", "t": "Clavicle = collarbone"},
+{"d": "bones", "p": "img/23.webp", "s": "Name this bone · Front view", "n": "Sternum", "a": "<p>Breastbone</p>", "t": "A stern man’s necktie hangs there"},
+{"d": "bones", "p": "img/24.webp", "s": "Name these bones · Front view", "n": "Ribs", "a": "<p>12 pairs. Protect the heart and lungs.</p>", "t": "A cage around the heart"},
+{"d": "bones", "p": "img/25.webp", "s": "Name this bone · Back view", "n": "Scapula", "a": "<p>Shoulder blade</p>", "t": "Flat like a spatula"},
+{"d": "bones", "p": "img/26.webp", "s": "Name this bone · Back view", "n": "Acromion process", "a": "<p>Top of the shoulder blade</p>", "t": "Up high, like an acrobat"},
+{"d": "bones", "p": "img/27.webp", "s": "Name this bone · Front view", "n": "Humerus", "a": "<p>Upper arm bone</p>", "t": "Humorous: right above the funny bone"},
+{"d": "bones", "p": "img/28.webp", "s": "Name this bone · Front view", "n": "Radius", "a": "<p>Forearm, thumb side</p>", "t": "Thumbs up, rad! It rotates."},
+{"d": "bones", "p": "img/29.webp", "s": "Name this bone · Front view", "n": "Ulna", "a": "<p>Forearm, little finger side</p>", "t": "Ulna = little finger side"},
+{"d": "bones", "p": "img/30.webp", "s": "Name this bone · Back view", "n": "Olecranon", "a": "<p>Point of the elbow, on the ulna</p>", "t": "“Oh, lean on” your elbow"},
+{"d": "bones", "p": "img/31.webp", "s": "Name these bones · Front view", "n": "Carpals", "a": "<p>Wrist bones, 8 in each hand</p>", "t": "Hands steer the car"},
+{"d": "bones", "p": "img/32.webp", "s": "Name these bones · Front view", "n": "Metacarpals", "a": "<p>Palm bones, 5 in each hand</p>", "t": "Meta = beyond the carpals"},
+{"d": "bones", "p": "img/33.webp", "s": "Name these bones · Front view", "n": "Phalanges", "a": "<p>Fingers and toes, 14 in each hand and foot</p>", "t": "Phone-typing bones"},
+{"d": "bones", "p": "img/34.webp", "s": "Name this section · Back view", "n": "Cervical spine", "a": "<p>7 vertebrae in the neck</p>", "t": "Collar. Breakfast at 7."},
+{"d": "bones", "p": "img/35.webp", "s": "Name this section · Back view", "n": "Thoracic spine", "a": "<p>12 vertebrae in the mid-back</p>", "t": "Torso. Lunch at 12."},
+{"d": "bones", "p": "img/36.webp", "s": "Name this section · Back view", "n": "Lumbar spine", "a": "<p>5 vertebrae in the lower back</p>", "t": "Low back. Dinner at 5."},
+{"d": "bones", "p": "img/37.webp", "s": "Name this bone · Front view", "n": "Pelvis (ilium)", "a": "<p>Hip bone</p>", "t": "Hip and ilium both have an I"},
+{"d": "bones", "p": "img/38.webp", "s": "Name this bone · Back view", "n": "Sacrum", "a": "<p>Fused bone between the hips</p>", "t": "The sacred bone at the base of the spine"},
+{"d": "bones", "p": "img/39.webp", "s": "Name this bone · Back view", "n": "Coccyx", "a": "<p>Tailbone</p>", "t": "The caboose of the spine train"},
+{"d": "bones", "p": "img/40.webp", "s": "Name this bone · Front view", "n": "Femur", "a": "<p>Thigh bone</p>", "t": "First and longest leg bone"},
+{"d": "bones", "p": "img/41.webp", "s": "Name this bone · Front view", "n": "Patella", "a": "<p>Kneecap</p>", "t": "Pat your knee"},
+{"d": "bones", "p": "img/42.webp", "s": "Name this bone · Front view", "n": "Tibia", "a": "<p>Shin bone, inner side</p>", "t": "T is for thick. It takes the weight."},
+{"d": "bones", "p": "img/43.webp", "s": "Name this bone · Front view", "n": "Fibula", "a": "<p>Thin lower leg bone, outer side</p>", "t": "A fib is a little lie. This is the little bone."},
+{"d": "bones", "p": "img/44.webp", "s": "Name these bones · Front view", "n": "Tarsals", "a": "<p>Ankle and back of the foot, 7 in each foot</p>", "t": "Tarsals by the toes, carpals catch"},
+{"d": "bones", "p": "img/45.webp", "s": "Name these bones · Front view", "n": "Metatarsals", "a": "<p>Midfoot bones, 5 in each foot</p>", "t": "Meta = beyond the tarsals"},
+{"d": "bones", "p": "img/46.webp", "s": "Name this bone · Back view", "n": "Talus", "a": "<p>Ankle bone, under the tibia</p>", "t": "Talus on top"},
+{"d": "bones", "p": "img/47.webp", "s": "Name this bone · Back view", "n": "Calcaneus", "a": "<p>Heel bone</p>", "t": "The calcaneus is where the calf attaches"},
+{"d": "muscles", "p": "img/48.webp", "s": "Name this muscle · Back view", "n": "Trapezius", "a": "<p>Neck and upper back. Moves the shoulder blades.</p>", "t": "Shaped like a trapezoid"},
+{"d": "muscles", "p": "img/49.webp", "s": "Name this muscle · Back view", "n": "Deltoid", "a": "<p>Shoulder. Lifts the arm.</p>", "t": "Delta = triangle"},
+{"d": "muscles", "p": "img/50.webp", "s": "Name this muscle · Front view", "n": "Pectoralis major", "a": "<p>Chest. Hugs the arm in.</p>", "t": "Pecs pull you in for a hug"},
+{"d": "muscles", "p": "img/51.webp", "s": "Name this muscle · Front view", "n": "Biceps", "a": "<p>Front of the upper arm. Bends the elbow.</p>", "t": "Biceps bend"},
+{"d": "muscles", "p": "img/52.webp", "s": "Name this muscle · Back view", "n": "Triceps", "a": "<p>Back of the upper arm. Straightens the elbow.</p>", "t": "Triceps make it straight"},
+{"d": "muscles", "p": "img/53.webp", "s": "Name this muscle · Back view", "n": "Latissimus dorsi", "a": "<p>Sides of the back. Pulls the arm in and down.</p>", "t": "Lats spread like wings"},
+{"d": "muscles", "p": "img/54.webp", "s": "Name this muscle · Front view", "n": "Rectus abdominis", "a": "<p>Front of the belly. Curls the trunk forward.</p>", "t": "Rectus = straight up and down, like a six-pack"},
+{"d": "muscles", "p": "img/55.webp", "s": "Name this muscle · Front view", "n": "Obliques", "a": "<p>Sides of the waist. Twist and side bend.</p>", "t": "Oblique = slanted"},
+{"d": "muscles", "p": "img/56.webp", "s": "Name this muscle · Back view", "n": "Erector spinae", "a": "<p>Deep, along the spine. Extends the back.</p>", "t": "Keeps the spine erect"},
+{"d": "muscles", "p": "img/57.webp", "s": "Name this muscle · Front view", "n": "Hip flexors (iliopsoas)", "a": "<p>Front of the hip. Lift the thigh.</p>", "t": "Lift your leg “so as” to step"},
+{"d": "muscles", "p": "img/58.webp", "s": "Name this muscle · Back view", "n": "Gluteus maximus", "a": "<p>Buttocks. Extends the hip.</p>", "t": "Max = the biggest"},
+{"d": "muscles", "p": "img/59.webp", "s": "Name this muscle · Back view", "n": "Gluteus medius", "a": "<p>Outer hip. Steadies the pelvis.</p>", "t": "Medium size. Steadies you in Tree."},
+{"d": "muscles", "p": "img/60.webp", "s": "Name this muscle · Front view", "n": "Adductors", "a": "<p>Inner thigh. Bring the leg to the midline.</p>", "t": "ADD the leg back"},
+{"d": "muscles", "p": "img/61.webp", "s": "Name this muscle · Front view", "n": "Rectus femoris", "a": "<p>One of the quads, center. Straightens the knee and lifts the thigh.</p>", "t": "The one rectus of the four quads"},
+{"d": "muscles", "p": "img/62.webp", "s": "Name this muscle · Front view", "n": "Vastus lateralis", "a": "<p>One of the quads, outer thigh. Straightens the knee.</p>", "t": "Lateral = leaves the middle"},
+{"d": "muscles", "p": "img/63.webp", "s": "Name this muscle · Front view", "n": "Vastus medialis", "a": "<p>One of the quads, inner thigh. Straightens the knee.</p>", "t": "Medial = middle"},
+{"d": "muscles", "p": "img/64.webp", "s": "Name this muscle · Back view", "n": "Hamstrings", "a": "<p>Back of the thigh. Bend the knee.</p>", "t": "Two semis and a bike: semitendinosus, semimembranosus, biceps femoris"},
+{"d": "muscles", "p": "img/65.webp", "s": "Name this muscle · Front view", "n": "Tibialis anterior", "a": "<p>Front of the shin. Lifts the foot.</p>", "t": "In front (anterior) of the tibia"},
+{"d": "muscles", "p": "img/66.webp", "s": "Name this muscle · Back view", "n": "Gastrocnemius", "a": "<p>Upper calf. Points the foot.</p>", "t": "Gastro = the big belly of the calf"},
+{"d": "muscles", "p": "img/67.webp", "s": "Name this muscle · Back view", "n": "Soleus", "a": "<p>Deep calf. Points the foot.</p>", "t": "Soleus sits underneath the gastroc"},
+{"d": "muscles", "p": "img/68.webp", "s": "Name this tendon · Back view", "n": "Achilles tendon", "a": "<p>Joins the calf to the heel. A tendon, not a muscle.</p>", "t": "Muscle–Tendon–Bone"}
+];
+const DECKS=[['all','All'],['quiz','Quiz'],['bones','Bones'],['muscles','Muscles']],KEY='anatomy-cards-v1';
+const $=i=>document.getElementById(i);
+let S={deck:'quiz',mix:true,rounds:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.rounds)S=o}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ids=d=>CARDS.map((c,i)=>i).filter(i=>d==='all'||CARDS[i].d===d);
+const order=a=>{a=[...a];if(S.mix)for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}else a.sort((x,y)=>x-y);return a};
+const start=list=>{S.rounds[S.deck]={q:order(list),i:0,miss:[]};draw()};
+const R=()=>S.rounds[S.deck]||(S.rounds[S.deck]={q:order(ids(S.deck)),i:0,miss:[]});
+let open=false;
+function flip(v){open=v;$('card').classList.toggle('flip',v);$('show').hidden=v;$('no').hidden=$('yes').hidden=!v;$('front').setAttribute('aria-hidden',v);$('back').setAttribute('aria-hidden',!v)}
+function draw(){
+  const r=R(),done=r.i>=r.q.length,n=r.q.length;
+  $('decks').innerHTML=DECKS.map(([k,t])=>`<button id="d-${k}" data-d="${k}" aria-pressed="${k===S.deck}">${t}<br>${ids(k).length}</button>`).join('');
+  $('mix').setAttribute('aria-pressed',S.mix);$('undo').disabled=!r.i;
+  $('bar').firstChild.style.width=100*r.i/n+'%';
+  $('pos').textContent=done?'Done':`${r.i+1} of ${n}`;$('miss').textContent=r.miss.length?`${r.miss.length} not yet`:'';
+  $('card').hidden=$('go').hidden=done;$('end').hidden=!done;
+  $('card').classList.add('now');flip(false);
+  if(done){const m=r.miss.length;$('et').textContent=m?`${n-m} of ${n}`:'You know them all';$('ep').textContent=m?'Go back through the ones you missed.':`All ${n} cards in this round.`;$('again').hidden=!m;$('again').textContent=m===1?'Review 1 card':`Review ${m} cards`}
+  else{const c=CARDS[r.q[r.i]];
+    $('front').innerHTML=c.p?`<img src="${c.p}" alt="Diagram with a marker"><span class="s">${c.s}</span>`:`<span class="q">${c.q}</span><span class="s">${c.s}</span>`;
+    $('back').innerHTML=(c.n?`<span class="big">${c.n}</span>`:'')+`<div>${c.a}</div><div class="tr"><b>Memory trick</b>${c.t}</div>`;
+    $('back').scrollTop=0;const x=CARDS[r.q[r.i+1]];if(x&&x.p)new Image().src=x.p}
+  void $('card').offsetWidth;$('card').classList.remove('now');save()}
+const mark=ok=>{const r=R();if(!open||r.i>=r.q.length)return;if(!ok)r.miss.push(r.q[r.i]);r.i++;draw()};
+$('card').onclick=()=>flip(!open);$('show').onclick=()=>flip(true);$('yes').onclick=()=>mark(true);$('no').onclick=()=>mark(false);
+$('undo').onclick=()=>{const r=R();if(!r.i)return;r.i--;r.miss=r.miss.filter(x=>x!==r.q[r.i]);draw()};
+$('mix').onclick=()=>{S.mix=!S.mix;const r=R();r.q=[...r.q.slice(0,r.i),...order(r.q.slice(r.i))];draw()};
+$('decks').onclick=e=>{const b=e.target.closest('button');if(b){S.deck=b.dataset.d;draw();$('d-'+S.deck).focus({preventScroll:true})}};
+$('again').onclick=()=>start(R().miss);$('over').onclick=()=>start(ids(S.deck));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')open?mark(true):flip(true);else if(e.key==='ArrowLeft'&&open)mark(false)});
+draw();
+}
+</script></body></html>
